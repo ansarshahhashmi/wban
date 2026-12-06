@@ -1,0 +1,7 @@
+<%- include('partials/header') %>
+<h1>Notice Board</h1>
+<% if (!notices.length) { %><div class="card muted">No notices yet.</div><% } %>
+<% notices.forEach(function (n) { %>
+<article class="card notice"><h3><%= n.title %></h3><div class="muted small"><%= fmt(n.created_at) %><%= n.author ? ' · ' + n.author : '' %></div><p class="pre"><%= n.body %></p></article>
+<% }) %>
+<%- include('partials/footer') %>

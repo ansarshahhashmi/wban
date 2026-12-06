@@ -1,0 +1,20 @@
+<%- include('../partials/header') %>
+<%- include('../partials/course-nav') %>
+<div class="row-between"><h2>Lessons</h2><% if (manage) { %><a class="btn btn-primary" href="/courses/<%= course.id %>/lessons/new">+ Add lesson</a><% } %></div>
+<% if (!lessons.length) { %><div class="card muted">No lessons uploaded yet.</div><% } else { %>
+<table class="table">
+  <thead><tr><th>#</th><th>Lesson</th><th>Video</th><th>Handout</th><% if (!manage) { %><th>Status</th><% } %></tr></thead>
+  <tbody>
+  <% lessons.forEach(function (l) { %>
+    <tr>
+      <td><%= l.number %></td>
+      <td><a href="/courses/<%= course.id %>/lessons/<%= l.id %>"><%= l.title %></a></td>
+      <td><%= l.video_url ? 'Yes' : '' %></td>
+      <td><% if (l.handout_file) { %><a href="/files/handout/<%= l.id %>">Download</a><% } %></td>
+      <% if (!manage) { %><td><%= l.seen ? 'Viewed' : '' %></td><% } %>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+<% } %>
+<%- include('../partials/footer') %>

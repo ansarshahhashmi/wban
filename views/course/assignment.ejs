@@ -1,0 +1,25 @@
+<%- include('../partials/header') %>
+<%- include('../partials/course-nav') %>
+<h2><%= a.title %> <%- include('../partials/badge', { opens: a.opens_at, due: a.due_at }) %></h2>
+<div class="card">
+  <dl class="kv"><dt>Total marks</dt><dd><%= a.total_marks %></dd><dt>Opens</dt><dd><%= fmt(a.opens_at) %></dd><dt>Due</dt><dd><%= fmt(a.due_at) %></dd></dl>
+  <% if (status(a.opens_at, a.due_at) === 'upcoming') { %><p class="muted">This assignment opens on <%= fmt(a.opens_at) %>.</p><% } else { %>
+    <% if (a.instructions) { %><p class="pre"><%= a.instructions %></p><% } %>
+    <% if (a.file) { %><p><a class="btn" href="/files/assignment/<%= a.id %>">Download assignment file (<%= a.file_name %>)</a></p><% } %>
+  <% } %>
+  <% if (a.solution_file && status(a.opens_at, a.due_at) === 'closed') { %><p><a class="btn" href="/files/solution/<%= a.id %>">Download solution</a></p><% } %>
+</div>
+<div class="card">
+  <h3>My submission</h3>
+  <% if (mine) { %>
+    <p>Submitted <%= fmt(mine.submitted_at) %>: <a href="/files/submission/<%= mine.id %>"><%= mine.file_name %></a></p>
+    <% if (mine.marks != null) { %><p class="result">Marks: <b><%= mine.marks %> / <%= a.total_marks %></b></p><% if (mine.feedback) { %><p class="pre feedback"><%= mine.feedback %></p><% } %><% } else { %><p class="muted">Not graded yet.</p><% } %>
+  <% } else { %><p class="muted">You have not submitted this assignment.</p><% } %>
+  <% if (status(a.opens_at, a.due_at) === 'open') { %>
+    <form method="post" enctype="multipart/form-data" action="/courses/<%= course.id %>/assignments/<%= a.id %>/submit?_csrf=<%= csrf %>">
+      <label><%= mine ? 'Replace your submission (until the due date)' : 'Upload your solution' %><input type="file" name="file" required></label>
+      <button class="btn btn-primary">Submit</button>
+    </form>
+  <% } %>
+</div>
+<%- include('../partials/footer') %>

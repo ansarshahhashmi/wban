@@ -1,0 +1,28 @@
+<%- include('../partials/header') %>
+<%- include('../partials/course-nav') %>
+<h2>Quizzes</h2>
+<% if (manage) { %>
+<details class="card"><summary><b>+ New quiz</b></summary>
+  <form method="post" action="/courses/<%= course.id %>/quizzes"><input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="grid2"><label>Title<input name="title" required></label><label>Time allowed (minutes)<input type="number" name="duration_minutes" min="1" value="15" required></label></div>
+    <%- include('../partials/dates', { opens: null, due: null }) %>
+    <button class="btn btn-primary">Create quiz</button>
+  </form>
+</details>
+<% } %>
+<% if (!items.length) { %><div class="card muted">No quizzes yet.</div><% } else { %>
+<table class="table">
+  <thead><tr><th>Quiz</th><th>Status</th><th>Opens</th><th>Due</th><th>Time</th><th>Marks</th><th><%= manage ? 'Attempts' : 'Result' %></th></tr></thead>
+  <tbody>
+  <% items.forEach(function (q) { %>
+    <tr>
+      <td><a href="/courses/<%= course.id %>/quizzes/<%= q.id %>"><%= q.title %></a><% if (manage) { %> <span class="muted small">(<%= q.questions %> questions)</span><% } %></td>
+      <td><%- include('../partials/badge', { opens: q.opens_at, due: q.due_at }) %></td>
+      <td><%= fmt(q.opens_at) %></td><td><%= fmt(q.due_at) %></td><td><%= q.duration_minutes %> min</td><td><%= q.total %></td>
+      <td><% if (manage) { %><%= q.attempts %><% } else if (q.my_submitted) { %><%= status(q.opens_at, q.due_at) === 'closed' ? q.my_score + ' / ' + q.total : 'Submitted' %><% } else { %>-<% } %></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+<% } %>
+<%- include('../partials/footer') %>

@@ -1,0 +1,36 @@
+<%- include('../partials/header') %>
+<p><a href="/admin/courses">&larr; Courses</a> · <a href="/courses/<%= c.id %>">Open course page</a></p>
+<h1><%= c.code %> &ndash; <%= c.title %></h1>
+<div class="grid2">
+  <form class="card" method="post" action="/admin/courses/<%= c.id %>"><input type="hidden" name="_csrf" value="<%= csrf %>">
+    <h2>Details</h2>
+    <div class="grid2"><label>Code<input name="code" value="<%= c.code %>" required></label><label>Credit hours<input type="number" name="credit_hours" value="<%= c.credit_hours %>"></label></div>
+    <label>Title<input name="title" value="<%= c.title %>" required></label>
+    <div class="grid2">
+      <label>Semester<select name="semester_id"><option value="">(none)</option><% semesters.forEach(function (s) { %><option value="<%= s.id %>" <%= c.semester_id === s.id ? 'selected' : '' %>><%= s.name %></option><% }) %></select></label>
+      <label>Instructor<select name="instructor_id"><option value="">(none)</option><% instructors.forEach(function (i) { %><option value="<%= i.id %>" <%= c.instructor_id === i.id ? 'selected' : '' %>><%= i.name %></option><% }) %></select></label>
+    </div>
+    <button class="btn btn-primary">Save</button>
+  </form>
+  <form class="card" method="post" action="/admin/courses/<%= c.id %>/enroll"><input type="hidden" name="_csrf" value="<%= csrf %>">
+    <h2>Enroll students</h2>
+    <p class="small muted">Paste student IDs separated by spaces, commas or new lines.</p>
+    <textarea name="students" rows="6" placeholder="bc260400001&#10;bc260400002"></textarea>
+    <button class="btn btn-primary">Enroll</button>
+  </form>
+</div>
+<h2>Enrolled students (<%= students.length %>)</h2>
+<table class="table">
+  <thead><tr><th>Student ID</th><th>Name</th><th>Program</th><th></th></tr></thead>
+  <tbody><% students.forEach(function (s) { %>
+    <tr><td><%= s.username %></td><td><%= s.name %></td><td><%= s.program || '' %></td>
+      <td><form method="post" action="/admin/courses/<%= c.id %>/unenroll/<%= s.id %>" data-confirm="Remove this student from the course?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="link-btn danger">Remove</button></form></td></tr>
+  <% }) %></tbody>
+</table>
+<details class="card danger-zone"><summary><b>Delete course</b></summary>
+  <form method="post" action="/admin/courses/<%= c.id %>/delete"><input type="hidden" name="_csrf" value="<%= csrf %>">
+    <p>This deletes all lessons, assignments, quizzes, GDBs, MDB posts and marks of this course. Type <b><%= c.code %></b> to confirm.</p>
+    <input name="confirm" required> <button class="btn btn-danger">Delete course</button>
+  </form>
+</details>
+<%- include('../partials/footer') %>

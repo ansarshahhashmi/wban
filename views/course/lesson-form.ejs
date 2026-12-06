@@ -1,0 +1,18 @@
+<%- include('../partials/header') %>
+<%- include('../partials/course-nav') %>
+<h2><%= title %></h2>
+<form class="card" method="post" enctype="multipart/form-data" action="/courses/<%= course.id %>/lessons<%= lesson.id ? '/' + lesson.id : '' %>?_csrf=<%= csrf %>">
+  <div class="grid2">
+    <label>Lesson number<input type="number" name="number" min="1" value="<%= lesson.number %>" required></label>
+    <label>Title<input name="title" value="<%= lesson.title || '' %>" required></label>
+  </div>
+  <label>Video lecture link (YouTube or Vimeo)<input type="url" name="video_url" value="<%= lesson.video_url || '' %>" placeholder="https://www.youtube.com/watch?v=..."></label>
+  <label>Handout (PDF, Word, PowerPoint)<input type="file" name="handout"></label>
+  <% if (lesson.handout_file) { %><p class="small">Current handout: <a href="/files/handout/<%= lesson.id %>"><%= lesson.handout_name %></a> <label class="inline"><input type="checkbox" name="remove_handout" value="1"> Remove</label></p><% } %>
+  <label>Notes / reading<textarea name="content" rows="8"><%= lesson.content || '' %></textarea></label>
+  <button class="btn btn-primary">Save lesson</button>
+</form>
+<% if (lesson.id) { %>
+<form method="post" action="/courses/<%= course.id %>/lessons/<%= lesson.id %>/delete" data-confirm="Delete this lesson?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-danger">Delete lesson</button></form>
+<% } %>
+<%- include('../partials/footer') %>

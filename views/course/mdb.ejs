@@ -1,0 +1,29 @@
+<%- include('../partials/header') %>
+<%- include('../partials/course-nav') %>
+<h2>Moderated Discussion Board (MDB)</h2>
+<p class="muted">Ask questions about the course. <%= manage ? 'Student posts wait here for your approval.' : 'Your posts appear to everyone after the instructor approves them.' %></p>
+<details class="card"><summary><b>+ Ask a question</b></summary>
+  <form method="post" action="/courses/<%= course.id %>/mdb"><input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label>Subject<input name="title" required maxlength="200"></label>
+    <label>Details<textarea name="body" rows="5" required></textarea></label>
+    <button class="btn btn-primary">Post</button>
+  </form>
+</details>
+<% if (!threads.length) { %><div class="card muted">No discussions yet.</div><% } else { %>
+<table class="table">
+  <thead><tr><th>Subject</th><th>Posted by</th><th>Date</th><th>Replies</th></tr></thead>
+  <tbody>
+  <% threads.forEach(function (t) { %>
+    <tr>
+      <td><%= t.pinned ? '📌 ' : '' %><a href="/courses/<%= course.id %>/mdb/<%= t.id %>"><%= t.title %></a>
+        <% if (t.status !== 'approved') { %><span class="badge badge-<%= t.status === 'pending' ? 'upcoming' : 'closed' %>"><%= t.status === 'pending' ? 'Awaiting approval' : 'Rejected' %></span><% } %>
+        <% if (manage && t.pending_replies) { %><span class="badge badge-upcoming"><%= t.pending_replies %> reply to approve</span><% } %></td>
+      <td><%= t.author || '' %><%= t.author_role === 'instructor' ? ' (Instructor)' : '' %></td>
+      <td><%= fmt(t.created_at) %></td>
+      <td><%= t.replies %></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+<% } %>
+<%- include('../partials/footer') %>

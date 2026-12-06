@@ -1,0 +1,31 @@
+<%- include('../partials/header') %>
+<%- include('../partials/course-nav') %>
+<h2>Graded Discussion Board (GDB)</h2>
+<% if (manage) { %>
+<details class="card"><summary><b>+ New GDB</b></summary>
+  <form method="post" action="/courses/<%= course.id %>/gdb"><input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label>Topic<input name="topic" required></label>
+    <label>Question / scenario<textarea name="description" rows="6"></textarea></label>
+    <label>Total marks<input type="number" step="0.5" min="0" name="total_marks" value="5"></label>
+    <%- include('../partials/dates', { opens: null, due: null }) %>
+    <button class="btn btn-primary">Create GDB</button>
+  </form>
+</details>
+<% } %>
+<% if (!items.length) { %><div class="card muted">No GDBs yet.</div><% } else { %>
+<table class="table">
+  <thead><tr><th>Topic</th><th>Status</th><th>Opens</th><th>Due</th><th>Marks</th><th><%= manage ? 'Posts' : 'My post' %></th></tr></thead>
+  <tbody>
+  <% items.forEach(function (g) { %>
+    <tr>
+      <td><a href="/courses/<%= course.id %>/gdb/<%= g.id %>"><%= g.topic %></a></td>
+      <td><%- include('../partials/badge', { opens: g.opens_at, due: g.due_at }) %></td>
+      <td><%= fmt(g.opens_at) %></td><td><%= fmt(g.due_at) %></td>
+      <td><%= !manage && g.my_marks != null ? g.my_marks + ' / ' + g.total_marks : g.total_marks %></td>
+      <td><%= manage ? g.posts : (g.my_posted ? 'Posted' : 'Not posted') %></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+<% } %>
+<%- include('../partials/footer') %>

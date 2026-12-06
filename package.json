@@ -1,0 +1,33 @@
+{
+  "name": "times-lms",
+  "version": "1.0.0",
+  "description": "Learning Management System modelled on the Virtual University of Pakistan LMS",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "seed": "node src/seed.js",
+    "demo": "node src/seed.js --demo",
+    "test": "node --test test/*.test.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ansarshahhashmi/wban.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ansarshahhashmi/wban/issues"
+  },
+  "homepage": "https://github.com/ansarshahhashmi/wban#readme",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "better-sqlite3": "^13.2.0",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "express-session": "^1.19.0",
+    "helmet": "^8.3.0",
+    "multer": "^2.5.0"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,22 @@
+<%- include('../partials/header') %>
+<p><a href="/admin/users">&larr; Users</a></p>
+<h1><%= u.name %> <span class="muted">(<%= u.username %>)</span></h1>
+<div class="grid2">
+  <form class="card" method="post" action="/admin/users/<%= u.id %>"><input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label>Full name<input name="name" value="<%= u.name %>" required></label>
+    <label>Email<input type="email" name="email" value="<%= u.email || '' %>"></label>
+    <div class="grid2">
+      <label>Role<select name="role"><% ['student','instructor','admin'].forEach(function (r) { %><option <%= u.role === r ? 'selected' : '' %>><%= r %></option><% }) %></select></label>
+      <label>Program<input name="program" value="<%= u.program || '' %>"></label>
+    </div>
+    <label>New password (leave empty to keep)<input name="password" minlength="8" autocomplete="new-password"></label>
+    <label class="inline"><input type="checkbox" name="active" value="1" <%= u.active ? 'checked' : '' %>> Account active</label>
+    <button class="btn btn-primary">Save</button>
+  </form>
+  <div class="card">
+    <h2><%= u.role === 'instructor' ? 'Teaching' : 'Enrolled in' %></h2>
+    <% if (!courses.length) { %><p class="muted">No courses.</p><% } %>
+    <ul><% courses.forEach(function (c) { %><li><a href="/admin/courses/<%= c.id %>"><%= c.code %> <%= c.title %></a> <span class="muted small"><%= c.semester || '' %></span></li><% }) %></ul>
+  </div>
+</div>
+<%- include('../partials/footer') %>
