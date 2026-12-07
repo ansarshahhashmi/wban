@@ -66,6 +66,7 @@ app.use(require('./routes/dashboard'));
 app.use('/courses', require('./routes/course'));
 app.use('/admin', require('./routes/admin'));
 app.use(require('./routes/files'));
+app.use(require('./routes/pages'));
 
 app.use((req, res) => res.status(404).render('error', { title: 'Not found', message: 'That page does not exist.' }));
 app.use((err, req, res, next) => {

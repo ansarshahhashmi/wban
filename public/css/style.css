@@ -158,3 +158,14 @@ fieldset.question { min-width: 0; }
   .who-name { display: none; }
   .table { display: block; overflow-x: auto; }
 }
+
+/* Login page with quick links */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.login-page { display: grid; grid-template-columns: minmax(0, 400px) 260px; gap: 1.5rem; justify-content: center; align-items: start; margin-top: 3rem; }
+.login-page .login-card form input { margin-bottom: .75rem; }
+.login-page .login-card h1 { font-size: 1.35rem; }
+.quick-links { background: #fff; border: 1px solid var(--line); border-top: 5px solid var(--accent); border-radius: var(--radius); padding: 1rem 0; }
+.quick-links h2 { margin: 0 1rem .5rem; font-size: 1.05rem; }
+.quick-links a { display: block; padding: .5rem 1rem; text-decoration: none; border-left: 3px solid transparent; }
+.quick-links a:hover { background: #f4f7fb; border-left-color: var(--accent); }
+@media (max-width: 860px) { .login-page { grid-template-columns: 1fr; margin-top: 1rem; } }

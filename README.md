@@ -26,7 +26,7 @@ A Learning Management System modelled on the Virtual University of Pakistan (VU)
 **Administrators**
 - Create users one at a time or import many from CSV, reset passwords, disable accounts
 - Semesters, courses, assigning instructors, and enrolling students by pasting their IDs
-- University notice board
+- University notice board, and the public pages linked from the login page (Datesheet, Student Handbook, Contact Us, Help, Forgot Password)
 
 ## Running it
 

@@ -32,12 +32,6 @@ router.get('/', requireLogin, (req, res) => {
   res.render('dashboard-student', { title: 'Dashboard', courses, notices, courseNews, todo: studentTodo(u.id) });
 });
 
-router.get('/notices', requireLogin, (req, res) => {
-  const notices = db.prepare(`SELECT a.*, u.name AS author FROM announcements a LEFT JOIN users u ON u.id = a.author_id
-    WHERE a.course_id IS NULL ORDER BY a.created_at DESC`).all();
-  res.render('notices', { title: 'Notice Board', notices });
-});
-
 router.get('/calendar', requireLogin, (req, res) => {
   if (req.user.role !== 'student') return res.redirect('/');
   res.render('calendar', { title: 'Activities Calendar', todo: studentTodo(req.user.id) });

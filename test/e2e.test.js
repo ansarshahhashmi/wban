@@ -235,3 +235,15 @@ test('every main page renders without errors for each role', async () => {
   const a = new Client(); await a.login('admin', 'admin12345');
   for (const url of ['/admin', '/admin/users', '/admin/courses', `/admin/courses/${cid('CS101')}`, '/admin/users/1']) assert.equal((await a.get(url)).status, 200, url);
 });
+
+test('login page quick links are public and admin can edit them', async () => {
+  const anon = new Client();
+  const login = await anon.get('/login');
+  assert.match(login.text, /Enter Student ID/);
+  assert.match(login.text, /Quick Links/);
+  for (const url of ['/notices', '/datesheet', '/handbook', '/contact', '/help', '/forgot-password']) assert.equal((await anon.get(url)).status, 200, url);
+  assert.equal((await anon.post('/datesheet', { title: 'x', body: 'y' }, '/login')).location, '/login');
+  const a = new Client(); await a.login('admin', 'admin12345');
+  await a.post('/datesheet', { title: 'Fall 2026 Datesheet', body: 'Finals start 10 Jan' }, '/datesheet');
+  assert.match((await anon.get('/datesheet')).text, /Finals start 10 Jan/);
+});
