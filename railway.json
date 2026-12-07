@@ -1,0 +1,8 @@
+{
+  "$schema": "https://railway.com/railway.schema.json",
+  "deploy": {
+    "startCommand": "node src/seed.js && node src/server.js",
+    "healthcheckPath": "/login",
+    "restartPolicyType": "ON_FAILURE"
+  }
+}

@@ -1,9 +1,7 @@
 const path = require('path');
-const fs = require('fs');
 const Database = require('better-sqlite3');
 
-const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, '..', 'data');
-fs.mkdirSync(DATA_DIR, { recursive: true });
+const { DATA_DIR } = require('./paths');
 
 const db = new Database(process.env.DB_FILE || path.join(DATA_DIR, 'lms.sqlite'));
 db.pragma('journal_mode = WAL');

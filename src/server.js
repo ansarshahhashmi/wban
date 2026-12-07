@@ -4,7 +4,23 @@ const express = require('express');
 const session = require('express-session');
 const helmet = require('helmet');
 const db = require('./db');
+const fs = require('fs');
 const { SqliteStore, csrf, fmt, toLocalInput, status, TZ } = require('./util');
+const { DATA_DIR } = require('./paths');
+
+// Keep logins valid across restarts: use SESSION_SECRET if set, otherwise a
+// random secret generated once and saved next to the database.
+function sessionSecret() {
+  if (process.env.SESSION_SECRET) return process.env.SESSION_SECRET;
+  const file = path.join(DATA_DIR, 'session-secret');
+  try {
+    return fs.readFileSync(file, 'utf8').trim();
+  } catch {
+    const secret = crypto.randomBytes(32).toString('hex');
+    fs.writeFileSync(file, secret, { mode: 0o600 });
+    return secret;
+  }
+}
 
 const app = express();
 app.set('view engine', 'ejs');
@@ -27,11 +43,11 @@ app.use(express.urlencoded({ extended: false, limit: '2mb' }));
 
 app.use(session({
   store: new SqliteStore(),
-  secret: process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex'),
+  secret: sessionSecret(),
   resave: false,
   saveUninitialized: false,
   name: 'lms.sid',
-  cookie: { httpOnly: true, sameSite: 'lax', secure: process.env.COOKIE_SECURE === '1', maxAge: 8 * 3600e3 },
+  cookie: { httpOnly: true, sameSite: 'lax', secure: process.env.COOKIE_SECURE === '1' || Boolean(process.env.RAILWAY_ENVIRONMENT_NAME), maxAge: 8 * 3600e3 },
 }));
 
 const userById = db.prepare('SELECT id, username, name, email, role, program FROM users WHERE id = ? AND active = 1');
