@@ -47,22 +47,25 @@ Demo logins after `npm run demo`: instructors `dr.ahmed` / `teacher123`, student
 | --- | --- | --- |
 | `PORT` | `3000` | Web server port |
 | `SESSION_SECRET` | random, saved in `DATA_DIR` | Secret for login cookies; generated once and kept, so logins survive restarts |
-| `COOKIE_SECURE` | off (on when running on Railway) | Set to `1` when served over HTTPS |
-| `DATA_DIR` | Railway volume, else `./data` | Where the SQLite database and uploaded files are kept. Back this folder up. |
+| `COOKIE_SECURE` | off | Set to `1` when served over HTTPS |
+| `DATA_DIR` | `./data` | Where the SQLite database and uploaded files are kept. Back this folder up. |
 | `ADMIN_PASSWORD` | `admin12345` | Password of the first admin account, used only when it is created |
 | `UNI_NAME` | `Times University Multan` | Name shown in the header |
 | `MAX_UPLOAD_MB` | `20` | Largest file a user can upload |
 
 All dates are entered and shown in Pakistan Standard Time.
 
-## Putting it online (Railway)
+## Putting it online (free Ubuntu server)
 
-`railway.json` holds the start command, which creates the admin account on first start and then runs the server.
+`deploy/setup-server.sh` installs everything on a fresh Ubuntu server (for example a free Oracle Cloud instance): Node.js, the LMS as a service that restarts by itself, and Caddy for HTTPS. Paste this as the instance's cloud-init script, or run it as root:
 
-1. On railway.com, sign in with GitHub, choose **New Project → Deploy from GitHub repo**, and pick this repository.
-2. Add a **Volume** to the service (mount path `/data`). The app finds it by itself; without it the database is wiped on every deploy.
-3. Under **Variables**, add `ADMIN_PASSWORD` with a strong password.
-4. Under **Settings → Networking**, click **Generate Domain** to get the web address.
+```bash
+#!/bin/bash
+export ADMIN_PASSWORD='choose-a-strong-password'
+curl -fsSL https://raw.githubusercontent.com/ansarshahhashmi/wban/master/deploy/setup-server.sh | bash
+```
+
+The LMS is then at `https://<public-ip-with-dashes>.sslip.io` (for example `https://152-67-10-20.sslip.io`), or at `$DOMAIN` if that is set. Run the same command again to update to the newest code; data in `/var/lib/lms` is kept. The cloud firewall must allow ports 80 and 443.
 
 ## Tests
 

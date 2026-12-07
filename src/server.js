@@ -47,7 +47,7 @@ app.use(session({
   resave: false,
   saveUninitialized: false,
   name: 'lms.sid',
-  cookie: { httpOnly: true, sameSite: 'lax', secure: process.env.COOKIE_SECURE === '1' || Boolean(process.env.RAILWAY_ENVIRONMENT_NAME), maxAge: 8 * 3600e3 },
+  cookie: { httpOnly: true, sameSite: 'lax', secure: process.env.COOKIE_SECURE === '1', maxAge: 8 * 3600e3 },
 }));
 
 const userById = db.prepare('SELECT id, username, name, email, role, program FROM users WHERE id = ? AND active = 1');
