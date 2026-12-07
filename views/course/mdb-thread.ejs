@@ -1,0 +1,35 @@
+<%- include('../partials/header') %>
+<%- include('../partials/course-nav') %>
+<p><a href="/courses/<%= course.id %>/mdb">&larr; All discussions</a></p>
+<div class="card post<%= t.author_role === 'instructor' ? ' post-staff' : '' %>">
+  <div class="row-between"><h2><%= t.pinned ? '📌 ' : '' %><%= t.title %></h2>
+    <% if (t.status !== 'approved') { %><span class="badge badge-<%= t.status === 'pending' ? 'upcoming' : 'closed' %>"><%= t.status === 'pending' ? 'Awaiting approval' : 'Rejected' %></span><% } %></div>
+  <div class="muted small"><%= t.author || '' %><%= t.author_role === 'instructor' ? ' (Instructor)' : '' %> · <%= fmt(t.created_at) %></div>
+  <p class="pre"><%= t.body %></p>
+  <% if (manage) { %>
+  <div class="mod-actions">
+    <% [['approve', 'Approve'], ['reject', 'Reject'], ['pin', t.pinned ? 'Unpin' : 'Pin'], ['delete', 'Delete']].forEach(function (a) { %>
+      <form class="inline" method="post" action="/courses/<%= course.id %>/mdb/<%= t.id %>/moderate" <%- a[0] === 'delete' ? 'data-confirm="Delete this discussion?"' : '' %>><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="action" value="<%= a[0] %>"><button class="btn btn-sm<%= a[0] === 'delete' ? ' btn-danger' : '' %>"><%= a[1] %></button></form>
+    <% }) %>
+  </div>
+  <% } %>
+</div>
+<% replies.forEach(function (r) { %>
+  <div class="card post reply<%= r.author_role === 'instructor' ? ' post-staff' : '' %>">
+    <div class="row-between"><b><%= r.author || '' %><%= r.author_role === 'instructor' ? ' (Instructor)' : '' %></b>
+      <span><% if (r.status !== 'approved') { %><span class="badge badge-<%= r.status === 'pending' ? 'upcoming' : 'closed' %>"><%= r.status === 'pending' ? 'Awaiting approval' : 'Rejected' %></span><% } %> <span class="muted small"><%= fmt(r.created_at) %></span></span></div>
+    <p class="pre"><%= r.body %></p>
+    <% if (manage) { %>
+      <div class="mod-actions"><% ['approve', 'reject', 'delete'].forEach(function (a) { %>
+        <form class="inline" method="post" action="/courses/<%= course.id %>/mdb/<%= t.id %>/replies/<%= r.id %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="action" value="<%= a %>"><button class="btn btn-sm<%= a === 'delete' ? ' btn-danger' : '' %> cap"><%= a %></button></form>
+      <% }) %></div>
+    <% } %>
+  </div>
+<% }) %>
+<% if (t.status === 'approved') { %>
+<form class="card" method="post" action="/courses/<%= course.id %>/mdb/<%= t.id %>/reply"><input type="hidden" name="_csrf" value="<%= csrf %>">
+  <label><%= manage ? 'Reply as instructor' : 'Your reply' %><textarea name="body" rows="4" required></textarea></label>
+  <button class="btn btn-primary">Post reply</button>
+</form>
+<% } %>
+<%- include('../partials/footer') %>

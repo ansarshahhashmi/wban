@@ -1,0 +1,15 @@
+<%- include('partials/header') %>
+<h1><%= page.title %></h1>
+<div class="card pre"><%= page.body %></div>
+<% if (user && user.role === 'admin') { %>
+<details class="card"><summary><b>Edit this page</b></summary>
+  <form method="post" action="/<%= page.slug %>">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label>Title<input name="title" value="<%= page.title %>" required></label>
+    <label>Text<textarea name="body" rows="10"><%= page.body %></textarea></label>
+    <button class="btn btn-primary">Save</button>
+  </form>
+</details>
+<% } %>
+<p><a href="<%= user ? '/' : '/login' %>">&larr; Back</a></p>
+<%- include('partials/footer') %>

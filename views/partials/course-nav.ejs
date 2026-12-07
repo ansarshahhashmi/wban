@@ -1,0 +1,12 @@
+<div class="course-head">
+  <div>
+    <h1><%= course.code %> &ndash; <%= course.title %></h1>
+    <div class="muted"><%= course.semester || '' %><%= course.instructor_name ? ' · Instructor: ' + course.instructor_name : '' %> · <%= course.credit_hours %> credit hours</div>
+  </div>
+</div>
+<nav class="tabs">
+  <% const b = '/courses/' + course.id; const tabs = [['', 'Overview'], ['/lessons', 'Lessons'], ['/announcements', 'Announcements'], ['/assignments', 'Assignments'], ['/quizzes', 'Quizzes'], ['/gdb', 'GDB'], ['/mdb', 'MDB'], ['/gradebook', 'Grade Book']]; if (manage) tabs.push(['/students', 'Students']); %>
+  <% tabs.forEach(function (t) { const href = b + t[0]; const on = t[0] === '' ? path === b : path.startsWith(href); %>
+    <a href="<%= href %>" class="<%= on ? 'active' : '' %>"><%= t[1] %></a>
+  <% }) %>
+</nav>

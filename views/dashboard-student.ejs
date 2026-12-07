@@ -1,0 +1,42 @@
+<%- include('partials/header') %>
+<h1>Welcome, <%= user.name %></h1>
+<p class="muted"><%= user.program || '' %></p>
+
+<section>
+  <h2>Activities due</h2>
+  <%- include('partials/todo', { todo: todo }) %>
+</section>
+
+<section>
+  <h2>My courses</h2>
+  <% if (!courses.length) { %><div class="card muted">You are not enrolled in any course yet.</div><% } %>
+  <div class="course-grid">
+  <% courses.forEach(function (c) { %>
+    <a class="course-card" href="/courses/<%= c.id %>">
+      <div class="cc-code"><%= c.code %></div>
+      <div class="cc-title"><%= c.title %></div>
+      <div class="muted small"><%= c.instructor_name || 'Instructor not assigned' %></div>
+      <progress class="progress" max="100" value="<%= c.progress.pct %>" title="Lessons viewed"></progress>
+      <div class="small muted"><%= c.progress.seen %> of <%= c.progress.total %> lessons viewed · Marks <%= +c.grades.obtained.toFixed(2) %>/<%= +c.grades.possible.toFixed(2) %></div>
+    </a>
+  <% }) %>
+  </div>
+</section>
+
+<div class="grid2">
+  <section>
+    <h2>Course announcements</h2>
+    <% if (!courseNews.length) { %><div class="card muted">No announcements.</div><% } %>
+    <% courseNews.forEach(function (n) { %>
+      <a class="card notice link-card" href="/courses/<%= n.cid %>/announcements"><b><%= n.code %>:</b> <%= n.title %><div class="muted small"><%= fmt(n.created_at) %></div></a>
+    <% }) %>
+  </section>
+  <section>
+    <h2>Notice board</h2>
+    <% if (!notices.length) { %><div class="card muted">No notices.</div><% } %>
+    <% notices.forEach(function (n) { %>
+      <a class="card notice link-card" href="/notices"><b><%= n.title %></b><div class="muted small"><%= fmt(n.created_at) %></div></a>
+    <% }) %>
+  </section>
+</div>
+<%- include('partials/footer') %>

@@ -1,0 +1,17 @@
+<%- include('../partials/header') %>
+<%- include('../partials/course-nav') %>
+<div class="row-between"><h2>Grade Book</h2><a class="btn" href="/courses/<%= course.id %>/gradebook.csv">Download CSV</a></div>
+<div class="table-scroll">
+<table class="table">
+  <thead><tr><th>Student ID</th><th>Name</th><% columns.forEach(function (c) { %><th title="<%= c.type %>"><%= c.title %><br><span class="muted small"><%= c.type %> / <%= c.total %></span></th><% }) %><th>Total</th><th>%</th></tr></thead>
+  <tbody>
+  <% students.forEach(function (s) { %>
+    <tr><td><%= s.username %></td><td><%= s.name %></td>
+      <% s.gb.items.forEach(function (i) { %><td><%= i.marks != null ? i.marks : (i.submitted ? '?' : '-') %></td><% }) %>
+      <td><b><%= +s.gb.obtained.toFixed(2) %></b> / <%= +s.gb.possible.toFixed(2) %></td><td><%= s.gb.possible ? Math.round(s.gb.obtained / s.gb.possible * 100) : '' %></td></tr>
+  <% }) %>
+  </tbody>
+</table>
+</div>
+<p class="small muted">? = submitted but not graded yet. - = not due yet.</p>
+<%- include('../partials/footer') %>

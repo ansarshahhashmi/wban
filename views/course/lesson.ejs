@@ -1,0 +1,18 @@
+<%- include('../partials/header') %>
+<%- include('../partials/course-nav') %>
+<div class="row-between">
+  <h2>Lesson <%= lesson.number %>: <%= lesson.title %></h2>
+  <% if (manage) { %><a class="btn" href="/courses/<%= course.id %>/lessons/<%= lesson.id %>/edit">Edit</a><% } %>
+</div>
+<% if (embed) { %>
+  <div class="video"><iframe src="<%= embed %>" title="Video lecture" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+<% } else if (lesson.video_url) { %>
+  <p><a class="btn" href="<%= lesson.video_url %>" target="_blank" rel="noopener">Watch video lecture</a></p>
+<% } %>
+<% if (lesson.handout_file) { %><p><a class="btn btn-primary" href="/files/handout/<%= lesson.id %>">Download handout (<%= lesson.handout_name %>)</a></p><% } %>
+<% if (lesson.content) { %><div class="card pre"><%= lesson.content %></div><% } %>
+<div class="row-between pager">
+  <% if (prev) { %><a href="/courses/<%= course.id %>/lessons/<%= prev.id %>">&larr; Lesson <%= prev.number %></a><% } else { %><span></span><% } %>
+  <% if (next) { %><a href="/courses/<%= course.id %>/lessons/<%= next.id %>">Lesson <%= next.number %> &rarr;</a><% } %>
+</div>
+<%- include('../partials/footer') %>

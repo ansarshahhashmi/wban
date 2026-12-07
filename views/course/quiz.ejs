@@ -1,0 +1,31 @@
+<%- include('../partials/header') %>
+<%- include('../partials/course-nav') %>
+<h2><%= quiz.title %> <%- include('../partials/badge', { opens: quiz.opens_at, due: quiz.due_at }) %></h2>
+<div class="card">
+  <dl class="kv"><dt>Questions</dt><dd><%= total.n %></dd><dt>Total marks</dt><dd><%= total.t %></dd><dt>Time allowed</dt><dd><%= quiz.duration_minutes %> minutes</dd><dt>Opens</dt><dd><%= fmt(quiz.opens_at) %></dd><dt>Due</dt><dd><%= fmt(quiz.due_at) %></dd></dl>
+  <% const st = status(quiz.opens_at, quiz.due_at); %>
+  <% if (attempt && attempt.submitted_at) { %>
+    <p>You submitted this quiz on <%= fmt(attempt.submitted_at) %>.</p>
+    <% if (st === 'closed') { %><p class="result">Your score: <b><%= attempt.score %> / <%= total.t %></b></p><% } else { %><p class="muted">Your result will be shown after the quiz closes on <%= fmt(quiz.due_at) %>.</p><% } %>
+  <% } else if (attempt) { %>
+    <a class="btn btn-primary" href="/courses/<%= course.id %>/quizzes/<%= quiz.id %>/attempt">Continue quiz</a>
+  <% } else if (st === 'open') { %>
+    <div class="note">Read before starting: you get <b>one attempt</b>. The timer starts when you click Start and keeps running even if you close the page. Your answers save automatically and are submitted when time runs out.</div>
+    <form method="post" action="/courses/<%= course.id %>/quizzes/<%= quiz.id %>/start" data-confirm="Start the quiz now? The timer cannot be paused."><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-primary">Start quiz</button></form>
+  <% } else if (st === 'upcoming') { %><p class="muted">This quiz opens on <%= fmt(quiz.opens_at) %>.</p>
+  <% } else { %><p class="muted">This quiz is closed. You did not attempt it.</p><% } %>
+</div>
+<% if (review) { %>
+  <h3>Review</h3>
+  <% review.forEach(function (q, i) { %>
+    <div class="card question">
+      <p><b>Q<%= i + 1 %>.</b> <span class="pre"><%= q.question %></span> <span class="muted small">(<%= q.marks %> mark<%= q.marks == 1 ? '' : 's' %>)</span></p>
+      <ul class="options">
+      <% q.options.forEach(function (o, j) { %>
+        <li class="<%= j === q.correct_index ? 'correct' : (j === q.chosen ? 'wrong' : '') %>"><%= o %><%= j === q.chosen ? '  (your answer)' : '' %></li>
+      <% }) %>
+      </ul>
+    </div>
+  <% }) %>
+<% } %>
+<%- include('../partials/footer') %>

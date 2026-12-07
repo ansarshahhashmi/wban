@@ -1,0 +1,17 @@
+<% if (!todo.length) { %><div class="card muted">Nothing due. You are all caught up.</div><% } else { %>
+<table class="table">
+  <thead><tr><th>Course</th><th>Activity</th><th>Type</th><th>Opens</th><th>Due</th><th></th></tr></thead>
+  <tbody>
+  <% todo.forEach(function (t) { const st = status(t.opens_at, t.due_at); %>
+    <tr>
+      <td><b><%= t.code %></b></td>
+      <td><%= t.title %></td>
+      <td><span class="tag tag-<%= t.type.toLowerCase() %>"><%= t.type %></span></td>
+      <td><%= fmt(t.opens_at) %></td>
+      <td class="<%= st === 'open' && (new Date(t.due_at) - Date.now() < 86400000) ? 'due-soon' : '' %>"><%= fmt(t.due_at) %></td>
+      <td><a class="btn btn-sm<%= st === 'open' ? ' btn-primary' : '' %>" href="<%= t.url %>"><%= st === 'open' ? 'Open' : 'View' %></a></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+<% } %>

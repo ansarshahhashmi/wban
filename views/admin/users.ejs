@@ -1,0 +1,32 @@
+<%- include('../partials/header') %>
+<h1>Users</h1>
+<form class="filters" method="get">
+  <select name="role"><option value="">All roles</option><% ['student','instructor','admin'].forEach(function (r) { %><option value="<%= r %>" <%= role === r ? 'selected' : '' %>><%= r %></option><% }) %></select>
+  <input name="q" value="<%= q %>" placeholder="Search ID or name">
+  <button class="btn">Filter</button>
+</form>
+<div class="grid2">
+  <details class="card"><summary><b>+ Add one user</b></summary>
+    <form method="post" action="/admin/users"><input type="hidden" name="_csrf" value="<%= csrf %>">
+      <div class="grid2"><label>ID / username<input name="username" required placeholder="bc260400001"></label><label>Full name<input name="name" required></label></div>
+      <div class="grid2"><label>Role<select name="role"><option>student</option><option>instructor</option><option>admin</option></select></label><label>Program<input name="program" placeholder="BS Computer Science"></label></div>
+      <div class="grid2"><label>Email<input type="email" name="email"></label><label>Password<input name="password" required minlength="8"></label></div>
+      <button class="btn btn-primary">Create user</button>
+    </form>
+  </details>
+  <details class="card"><summary><b>+ Import many users</b></summary>
+    <form method="post" action="/admin/users/import"><input type="hidden" name="_csrf" value="<%= csrf %>">
+      <p class="small muted">One per line: <code>id, name, email, program, password</code>. Leave password empty to use the default below.</p>
+      <textarea name="csv" rows="6" placeholder="bc260400001, Ali Raza, ali@example.com, BS Computer Science,"></textarea>
+      <div class="grid2"><label>Role<select name="role"><option>student</option><option>instructor</option></select></label><label>Default password<input name="default_password" minlength="8"></label></div>
+      <button class="btn btn-primary">Import</button>
+    </form>
+  </details>
+</div>
+<table class="table">
+  <thead><tr><th>ID</th><th>Name</th><th>Role</th><th>Program</th><th>Email</th><th>Status</th></tr></thead>
+  <tbody><% users.forEach(function (u) { %>
+    <tr><td><a href="/admin/users/<%= u.id %>"><%= u.username %></a></td><td><%= u.name %></td><td class="cap"><%= u.role %></td><td><%= u.program || '' %></td><td><%= u.email || '' %></td><td><%= u.active ? 'Active' : 'Disabled' %></td></tr>
+  <% }) %></tbody>
+</table>
+<%- include('../partials/footer') %>

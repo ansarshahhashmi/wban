@@ -1,0 +1,39 @@
+<%- include('../partials/header') %>
+<%- include('../partials/course-nav') %>
+<div class="grid2">
+  <div class="card">
+    <h2>Course overview</h2>
+    <% if (manage) { %>
+      <form method="post" action="/courses/<%= course.id %>/edit"><input type="hidden" name="_csrf" value="<%= csrf %>">
+        <textarea name="description" rows="8"><%= course.description || '' %></textarea>
+        <button class="btn">Save overview</button>
+      </form>
+    <% } else { %>
+      <p class="pre"><%= course.description || 'No overview yet.' %></p>
+    <% } %>
+    <% if (progress) { %>
+      <h3>Your progress</h3>
+      <progress class="progress" max="100" value="<%= progress.pct %>"></progress>
+      <div class="small muted"><%= progress.seen %> of <%= progress.total %> lessons viewed</div>
+    <% } %>
+  </div>
+  <div>
+    <div class="card">
+      <h2>Instructor</h2>
+      <p><b><%= course.instructor_name || 'Not assigned' %></b><% if (course.instructor_email) { %><br><a href="mailto:<%= course.instructor_email %>"><%= course.instructor_email %></a><% } %></p>
+      <p class="small muted">For course questions, use the <a href="/courses/<%= course.id %>/mdb">MDB</a>.</p>
+    </div>
+    <div class="stats">
+      <a href="/courses/<%= course.id %>/lessons"><b><%= counts.lessons %></b>Lessons</a>
+      <a href="/courses/<%= course.id %>/assignments"><b><%= counts.assignments %></b>Assignments</a>
+      <a href="/courses/<%= course.id %>/quizzes"><b><%= counts.quizzes %></b>Quizzes</a>
+      <a href="/courses/<%= course.id %>/gdb"><b><%= counts.gdbs %></b>GDBs</a>
+    </div>
+  </div>
+</div>
+<h2>Latest announcements</h2>
+<% if (!news.length) { %><div class="card muted">No announcements yet.</div><% } %>
+<% news.forEach(function (n) { %>
+  <article class="card notice"><h3><%= n.title %></h3><div class="muted small"><%= fmt(n.created_at) %><%= n.author ? ' · ' + n.author : '' %></div><p class="pre"><%= n.body %></p></article>
+<% }) %>
+<%- include('../partials/footer') %>

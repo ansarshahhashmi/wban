@@ -1,0 +1,21 @@
+<%- include('../partials/header') %>
+<%- include('../partials/course-nav') %>
+<div class="row-between"><h2>Assignments</h2><% if (manage) { %><a class="btn btn-primary" href="/courses/<%= course.id %>/assignments/new">+ New assignment</a><% } %></div>
+<% if (!items.length) { %><div class="card muted">No assignments yet.</div><% } else { %>
+<table class="table">
+  <thead><tr><th>Title</th><th>Status</th><th>Opens</th><th>Due</th><th>Marks</th><th><%= manage ? 'Submissions' : 'My submission' %></th></tr></thead>
+  <tbody>
+  <% items.forEach(function (a) { %>
+    <tr>
+      <td><a href="/courses/<%= course.id %>/assignments/<%= a.id %>"><%= a.title %></a></td>
+      <td><%- include('../partials/badge', { opens: a.opens_at, due: a.due_at }) %></td>
+      <td><%= fmt(a.opens_at) %></td>
+      <td><%= fmt(a.due_at) %></td>
+      <td><%= manage ? a.total_marks : (a.my_marks != null ? a.my_marks + ' / ' + a.total_marks : a.total_marks) %></td>
+      <td><% if (manage) { %><%= a.submissions %><%= a.ungraded ? ' (' + a.ungraded + ' to grade)' : '' %><% } else { %><%= a.my_submitted ? 'Submitted ' + fmt(a.my_submitted) : 'Not submitted' %><% } %></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+<% } %>
+<%- include('../partials/footer') %>

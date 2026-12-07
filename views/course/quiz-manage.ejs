@@ -1,0 +1,41 @@
+<%- include('../partials/header') %>
+<%- include('../partials/course-nav') %>
+<div class="row-between">
+  <h2><%= quiz.title %> <%- include('../partials/badge', { opens: quiz.opens_at, due: quiz.due_at }) %></h2>
+  <form method="post" action="/courses/<%= course.id %>/quizzes/<%= quiz.id %>/delete" data-confirm="Delete this quiz and all attempts?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-danger">Delete quiz</button></form>
+</div>
+<details class="card"><summary><b>Quiz settings</b> · <%= quiz.duration_minutes %> min · <%= total.n %> questions · <%= total.t %> marks · due <%= fmt(quiz.due_at) %></summary>
+  <form method="post" action="/courses/<%= course.id %>/quizzes/<%= quiz.id %>/edit"><input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="grid2"><label>Title<input name="title" value="<%= quiz.title %>" required></label><label>Time allowed (minutes)<input type="number" name="duration_minutes" min="1" value="<%= quiz.duration_minutes %>"></label></div>
+    <%- include('../partials/dates', { opens: quiz.opens_at, due: quiz.due_at }) %>
+    <button class="btn">Save settings</button>
+  </form>
+</details>
+<h3>Questions</h3>
+<% const locked = results.some(function (r) { return r.started_at; }); %>
+<% if (locked) { %><p class="note">Students have started this quiz, so questions are locked.</p><% } %>
+<% questions.forEach(function (q, i) { %>
+  <div class="card question">
+    <div class="row-between"><p><b>Q<%= i + 1 %>.</b> <span class="pre"><%= q.question %></span> <span class="muted small">(<%= q.marks %>)</span></p>
+    <% if (!locked) { %><form method="post" action="/courses/<%= course.id %>/quizzes/<%= quiz.id %>/questions/<%= q.id %>/delete"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="link-btn danger">Remove</button></form><% } %></div>
+    <ul class="options"><% q.options.forEach(function (o, j) { %><li class="<%= j === q.correct_index ? 'correct' : '' %>"><%= o %></li><% }) %></ul>
+  </div>
+<% }) %>
+<% if (!locked) { %>
+<form id="add" class="card" method="post" action="/courses/<%= course.id %>/quizzes/<%= quiz.id %>/questions"><input type="hidden" name="_csrf" value="<%= csrf %>">
+  <h3>Add a multiple choice question</h3>
+  <label>Question<textarea name="question" rows="3" required></textarea></label>
+  <% for (let j = 0; j < 5; j++) { %>
+    <label class="opt-row"><input type="radio" name="correct" value="<%= j %>" <%= j === 0 ? 'required' : '' %> title="Correct answer"> Option <%= String.fromCharCode(65 + j) %><input name="opt<%= j %>" <%= j < 2 ? 'required' : '' %> placeholder="<%= j < 2 ? '' : 'optional' %>"></label>
+  <% } %>
+  <p class="small muted">Tick the circle next to the correct option.</p>
+  <label>Marks<input type="number" name="marks" step="0.5" min="0" value="1"></label>
+  <button class="btn btn-primary">Add question</button>
+</form>
+<% } %>
+<h3>Results</h3>
+<table class="table">
+  <thead><tr><th>Student ID</th><th>Name</th><th>Started</th><th>Submitted</th><th>Score</th></tr></thead>
+  <tbody><% results.forEach(function (r) { %><tr><td><%= r.username %></td><td><%= r.name %></td><td><%= fmt(r.started_at) %></td><td><%= fmt(r.submitted_at) %></td><td><%= r.score != null ? r.score + ' / ' + total.t : '' %></td></tr><% }) %></tbody>
+</table>
+<%- include('../partials/footer') %>

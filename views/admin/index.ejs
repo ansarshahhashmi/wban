@@ -1,0 +1,26 @@
+<%- include('../partials/header') %>
+<h1>Administration</h1>
+<div class="stats">
+  <a href="/admin/users?role=student"><b><%= stats.students %></b>Students</a>
+  <a href="/admin/users?role=instructor"><b><%= stats.instructors %></b>Instructors</a>
+  <a href="/admin/courses"><b><%= stats.courses %></b>Courses</a>
+  <a href="/admin/courses"><b><%= stats.enrollments %></b>Enrollments</a>
+</div>
+<div class="grid2">
+  <form class="card" method="post" action="/admin/notices"><input type="hidden" name="_csrf" value="<%= csrf %>">
+    <h2>Post to the notice board</h2>
+    <p class="small muted">Every student and instructor sees this on their dashboard.</p>
+    <label>Title<input name="title" required></label>
+    <label>Message<textarea name="body" rows="5" required></textarea></label>
+    <button class="btn btn-primary">Post notice</button>
+  </form>
+  <div>
+    <h2>Recent notices</h2>
+    <% notices.forEach(function (n) { %>
+      <div class="card notice"><div class="row-between"><b><%= n.title %></b>
+        <form method="post" action="/admin/notices/<%= n.id %>/delete" data-confirm="Delete this notice?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="link-btn danger">Delete</button></form></div>
+        <div class="muted small"><%= fmt(n.created_at) %></div></div>
+    <% }) %>
+  </div>
+</div>
+<%- include('../partials/footer') %>

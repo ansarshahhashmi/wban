@@ -1,0 +1,24 @@
+<%- include('partials/header') %>
+<h1>Welcome, <%= user.name %></h1>
+<h2>Courses I teach</h2>
+<% if (!courses.length) { %><div class="card muted">No courses are assigned to you yet. Ask the administrator.</div><% } %>
+<table class="table">
+  <thead><tr><th>Course</th><th>Semester</th><th>Students</th><th>Assignments to grade</th><th>GDB posts to grade</th><th>MDB posts to moderate</th></tr></thead>
+  <tbody>
+  <% courses.forEach(function (c) { %>
+    <tr>
+      <td><a href="/courses/<%= c.id %>"><b><%= c.code %></b> <%= c.title %></a></td>
+      <td><%= c.semester || '' %></td>
+      <td><%= c.students %></td>
+      <td><a href="/courses/<%= c.id %>/assignments" class="<%= c.ungraded_assignments ? 'pill-alert' : '' %>"><%= c.ungraded_assignments %></a></td>
+      <td><a href="/courses/<%= c.id %>/gdb" class="<%= c.ungraded_gdb ? 'pill-alert' : '' %>"><%= c.ungraded_gdb %></a></td>
+      <td><a href="/courses/<%= c.id %>/mdb" class="<%= c.pending_mdb ? 'pill-alert' : '' %>"><%= c.pending_mdb %></a></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+<h2>Notice board</h2>
+<% notices.forEach(function (n) { %>
+  <article class="card notice"><b><%= n.title %></b><div class="muted small"><%= fmt(n.created_at) %></div><p class="pre"><%= n.body %></p></article>
+<% }) %>
+<%- include('partials/footer') %>

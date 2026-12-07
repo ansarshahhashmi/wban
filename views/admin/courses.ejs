@@ -1,0 +1,35 @@
+<%- include('../partials/header') %>
+<h1>Courses &amp; Enrollment</h1>
+<form class="filters" method="get">
+  <select name="semester"><option value="0">All semesters</option><% semesters.forEach(function (s) { %><option value="<%= s.id %>" <%= sem === s.id ? 'selected' : '' %>><%= s.name %><%= s.is_current ? ' (current)' : '' %></option><% }) %></select>
+  <button class="btn">Show</button>
+</form>
+<div class="grid2">
+  <details class="card"><summary><b>+ New course</b></summary>
+    <form method="post" action="/admin/courses"><input type="hidden" name="_csrf" value="<%= csrf %>">
+      <div class="grid2"><label>Code<input name="code" required placeholder="CS101"></label><label>Credit hours<input type="number" name="credit_hours" value="3" min="0"></label></div>
+      <label>Title<input name="title" required></label>
+      <div class="grid2">
+        <label>Semester<select name="semester_id"><% semesters.forEach(function (s) { %><option value="<%= s.id %>" <%= s.is_current ? 'selected' : '' %>><%= s.name %></option><% }) %></select></label>
+        <label>Instructor<select name="instructor_id"><option value="">(none)</option><% instructors.forEach(function (i) { %><option value="<%= i.id %>"><%= i.name %></option><% }) %></select></label>
+      </div>
+      <label>Overview<textarea name="description" rows="3"></textarea></label>
+      <button class="btn btn-primary">Create course</button>
+    </form>
+  </details>
+  <details class="card"><summary><b>Semesters</b></summary>
+    <ul><% semesters.forEach(function (s) { %><li><%= s.name %> <% if (s.is_current) { %><b>(current)</b><% } else { %><form class="inline" method="post" action="/admin/semesters/<%= s.id %>/current"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="link-btn">Make current</button></form><% } %></li><% }) %></ul>
+    <form method="post" action="/admin/semesters"><input type="hidden" name="_csrf" value="<%= csrf %>">
+      <label>New semester<input name="name" required placeholder="Spring 2027"></label>
+      <label class="inline"><input type="checkbox" name="current" value="1"> Make it the current semester</label>
+      <button class="btn">Add semester</button>
+    </form>
+  </details>
+</div>
+<table class="table">
+  <thead><tr><th>Code</th><th>Title</th><th>Semester</th><th>Instructor</th><th>Students</th></tr></thead>
+  <tbody><% courses.forEach(function (c) { %>
+    <tr><td><a href="/admin/courses/<%= c.id %>"><b><%= c.code %></b></a></td><td><%= c.title %></td><td><%= c.semester || '' %></td><td><%= c.instructor_name || '-' %></td><td><%= c.students %></td></tr>
+  <% }) %></tbody>
+</table>
+<%- include('../partials/footer') %>

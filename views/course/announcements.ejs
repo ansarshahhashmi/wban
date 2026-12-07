@@ -1,0 +1,21 @@
+<%- include('../partials/header') %>
+<%- include('../partials/course-nav') %>
+<% if (manage) { %>
+<details class="card"><summary><b>+ New announcement</b></summary>
+  <form method="post" action="/courses/<%= course.id %>/announcements"><input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label>Title<input name="title" required></label>
+    <label>Message<textarea name="body" rows="5" required></textarea></label>
+    <button class="btn btn-primary">Post announcement</button>
+  </form>
+</details>
+<% } %>
+<% if (!items.length) { %><div class="card muted">No announcements yet.</div><% } %>
+<% items.forEach(function (n) { %>
+  <article class="card notice">
+    <div class="row-between"><h3><%= n.title %></h3>
+    <% if (manage) { %><form method="post" action="/courses/<%= course.id %>/announcements/<%= n.id %>/delete" data-confirm="Delete this announcement?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="link-btn danger">Delete</button></form><% } %></div>
+    <div class="muted small"><%= fmt(n.created_at) %><%= n.author ? ' · ' + n.author : '' %></div>
+    <p class="pre"><%= n.body %></p>
+  </article>
+<% }) %>
+<%- include('../partials/footer') %>

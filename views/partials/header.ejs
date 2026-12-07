@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= title ? title + ' | ' : '' %><%= uniName %> LMS</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/css/style.css">
+<script src="/static/js/app.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-toggle" type="button" aria-label="Menu" data-toggle-menu>&#9776;</button>
+  <a class="brand" href="/"><span class="logo">LMS</span><span><%= uniName %><small>Learning Management System</small></span></a>
+  <% if (user) { %>
+  <div class="who">
+    <span class="who-name"><%= user.name %> <small>(<%= user.username %>)</small></span>
+    <form method="post" action="/logout"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="link-btn">Logout</button></form>
+  </div>
+  <% } %>
+</header>
+<div class="shell<%= user ? '' : ' no-side' %>">
+<% if (user) { %>
+<nav class="sidebar" id="sidebar">
+  <div class="side-section">
+    <% if (user.role === 'admin') { %>
+      <a href="/admin" class="<%= path === '/admin' ? 'active' : '' %>">Administration</a>
+      <a href="/admin/users" class="<%= path.startsWith('/admin/users') ? 'active' : '' %>">Users</a>
+      <a href="/admin/courses" class="<%= path.startsWith('/admin/courses') ? 'active' : '' %>">Courses &amp; Enrollment</a>
+    <% } else { %>
+      <a href="/" class="<%= path === '/' ? 'active' : '' %>">Home</a>
+      <% if (user.role === 'student') { %><a href="/calendar" class="<%= path === '/calendar' ? 'active' : '' %>">Activities Calendar</a><% } %>
+    <% } %>
+    <a href="/notices" class="<%= path === '/notices' ? 'active' : '' %>">Notice Board</a>
+    <a href="/profile" class="<%= path === '/profile' ? 'active' : '' %>">My Profile</a>
+  </div>
+  <% if (myCourses.length) { %>
+  <div class="side-section">
+    <div class="side-title"><%= user.role === 'instructor' ? 'Courses I Teach' : 'My Courses' %></div>
+    <% myCourses.forEach(function (c) { %>
+      <a href="/courses/<%= c.id %>" class="course-link<%= (typeof course !== 'undefined' && course && course.id === c.id) ? ' active' : '' %>"><b><%= c.code %></b> <%= c.title %></a>
+    <% }) %>
+  </div>
+  <% } %>
+</nav>
+<% } %>
+<main class="content">
+<% flash.forEach(function (f) { %><div class="flash flash-<%= f.type %>"><%= f.msg %></div><% }) %>
